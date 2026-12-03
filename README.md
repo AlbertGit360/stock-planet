@@ -8,11 +8,11 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 
 
 Work in progress.
 
-## Role of the CoinGecko API
+## How CoinGecko API is used
 
 Price, market data and price history of the tokenized stock that shape the planet and its info panels.
 
-## How it uses Solana
+## How Solana is used
 
 The stock is a Solana token; the swap runs through Jupiter from the user's Solana wallet.
 
