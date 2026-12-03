@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05070f;
+  --foreground: #e8ecf8;
+  /* Jupiter Plugin theme (RGB triplets) */
+  --jupiter-plugin-primary: 129, 140, 248;
+  --jupiter-plugin-background: 11, 15, 30;
+  --jupiter-plugin-primaryText: 232, 236, 248;
+  --jupiter-plugin-warning: 251, 191, 36;
+  --jupiter-plugin-interactive: 24, 31, 56;
+  --jupiter-plugin-module: 17, 22, 42;
 }
 
 @theme inline {
@@ -12,15 +19,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background:
+    radial-gradient(ellipse at top, rgba(99, 102, 241, 0.12), transparent 60%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card {
+  @apply rounded-2xl border border-white/10 bg-white/[0.03] p-4;
+}
+
+@keyframes planet-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
