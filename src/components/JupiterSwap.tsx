@@ -17,7 +17,7 @@ export function JupiterSwap({ mint, symbol }: { mint: string; symbol: string }) 
         window.Jupiter.init({
           displayMode: "integrated",
           integratedTargetId: "jupiter-plugin",
-          formProps: { initialInputMint: USDC, initialOutputMint: mint, fixedMint: mint, initialAmount: "10000000" } // base units: 10 USDC (6 decimals),
+          formProps: { initialInputMint: USDC, initialOutputMint: mint, fixedMint: mint, initialAmount: "10000000" }, // base units: 10 USDC (6 decimals)
           containerStyles: { width: "100%", height: "560px", borderRadius: "16px", overflow: "hidden" },
           defaultExplorer: "Solscan",
           onSuccess: ({ txid }) => setTx(txid),
