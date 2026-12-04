@@ -4,6 +4,8 @@ A tokenized stock on Solana as a 3D planet: its price, metrics and news explaine
 
 Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 2026). Track: **Consumer**.
 
+**Built during the hackathon.** All code in this repository was written in the hackathon build window, starting 3 December 2026; the commit history shows it.
+
 ## What it does
 
 1. **Galaxy** (`/`): every xStock (tokenized stocks like NVDAx, TSLAx, AAPLx) as a small planet, with price and 24h move.
@@ -17,6 +19,14 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 
 3. **For beginners**: what a tokenized stock is (and is not), every metric with a one-line plain-English explanation, a 90-day price chart, the Solana pools, and CoinGecko news about the token.
 4. **Swap**: the Jupiter Plugin, embedded, set to buy the token with USDC on Solana mainnet. The user connects their own wallet and signs; a clear warning says it is real money.
 
+## Screenshots
+
+![galaxy](docs/screenshots/1-galaxy.png)
+
+![planet](docs/screenshots/2-planet.png)
+
+![beginners and swap](docs/screenshots/3-beginners-and-swap.png)
+
 ## How CoinGecko API is used
 
 All calls go through the server (`src/lib/coingecko.ts`), the key never reaches the browser.
@@ -29,7 +39,7 @@ All calls go through the server (`src/lib/coingecko.ts`), the key never reaches 
 | `GET /onchain/networks/solana/tokens/{address}/pools` | the moons: Solana pools trading the token |
 | `GET /news?coin_id={id}` | news about the token |
 
-Every visual property of a planet is computed from CoinGecko data (`src/lib/look.ts`). Every screen that shows it says "Data by CoinGecko API".
+Every visual property of a planet is computed from CoinGecko data (`src/lib/look.ts`). Every view that shows it carries a "Powered by Coingecko API" attribution right next to the data, following the [Coingecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
@@ -52,4 +62,4 @@ npm run dev                  # http://localhost:3000
 
 `.env.local` is git-ignored, and a pre-commit hook (`npm run check:secrets`) blocks commits that contain a key.
 
-Education, not financial advice. Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Education, not financial advice. Powered by [Coingecko API](https://www.coingecko.com/en/api/).

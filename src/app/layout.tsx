@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
-import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -33,7 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs opacity-80">
             <span>Education, not financial advice. Tokenized stocks are not the shares themselves.</span>
-            <CoinGeckoAttribution />
           </div>
         </footer>
       </body>
