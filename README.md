@@ -39,7 +39,7 @@ All calls go through the server (`src/lib/coingecko.ts`), the key never reaches 
 | `GET /onchain/networks/solana/tokens/{address}/pools` | the moons: Solana pools trading the token |
 | `GET /news?coin_id={id}` | news about the token |
 
-Every visual property of a planet is computed from CoinGecko data (`src/lib/look.ts`). Every view that shows it carries a "Powered by Coingecko API" attribution right next to the data, following the [Coingecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
+Every visual property of a planet is computed from CoinGecko data (`src/lib/look.ts`). Every view that shows it carries a "Data by CoinGecko API" attribution right next to the data, as the hackathon rules require, linked per the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
@@ -62,4 +62,4 @@ npm run dev                  # http://localhost:3000
 
 `.env.local` is git-ignored, and a pre-commit hook (`npm run check:secrets`) blocks commits that contain a key.
 
-Education, not financial advice. Powered by [Coingecko API](https://www.coingecko.com/en/api/).
+Education, not financial advice. Data by [CoinGecko API](https://www.coingecko.com/en/api/).
