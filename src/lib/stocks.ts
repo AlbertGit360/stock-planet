@@ -58,7 +58,7 @@ export async function listStocks(): Promise<StockRow[]> {
     vs_currency: "usd",
     category: "xstocks-ecosystem",
     order: "market_cap_desc",
-    per_page: 60,
+    per_page: 250,
     price_change_percentage: "24h,7d,30d",
   });
   return r

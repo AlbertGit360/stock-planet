@@ -25,7 +25,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="text-lg font-semibold">
               🪐 Stock Planet
             </Link>
-            <span className="text-sm opacity-60">tokenized stocks on Solana, explained</span>
+            <span className="hidden text-sm opacity-60 md:inline">tokenized stocks on Solana, explained</span>
+            <Link href="/my" className="ml-auto rounded-lg border border-indigo-400/40 px-3 py-1 text-sm hover:bg-indigo-500/20">
+              My Galaxy
+            </Link>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
