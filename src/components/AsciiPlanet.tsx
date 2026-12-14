@@ -97,8 +97,8 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
 
     const draw = (t: number) => {
       ctx.clearRect(0, 0, W, H);
-      const R = Math.min(W * (hero ? 0.27 : 0.3), H * (hero ? 0.4 : 0.4)) * (0.72 + 0.28 * look.radius) * st.zoom;
-      const cx = W / 2;
+      const R = Math.min(W * (hero ? (W < 600 ? 0.34 : 0.27) : 0.3), H * 0.4) * (0.72 + 0.28 * look.radius) * st.zoom;
+      const cx = W * (hero && W > 700 ? 0.56 : 0.5);
       const cy = H / 2;
       const a = tilt + st.pitch;
       const ca = Math.cos(a);
