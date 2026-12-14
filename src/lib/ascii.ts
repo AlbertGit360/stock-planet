@@ -55,7 +55,7 @@ export function loadSkin(url: string): Promise<Skin | null> {
         const bg: RGB | null = corners.length
           ? ([0, 1, 2].map((k) => corners.reduce((s, i) => s + d[i + k], 0) / corners.length) as RGB)
           : null;
-        const S = 72;
+        const S = 128;
         const lo = 0.15;
         const span = 0.7;
         const mask = new Float32Array(S * S);

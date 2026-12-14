@@ -3,12 +3,17 @@
 import { useEffect, useRef } from "react";
 import type { Look } from "@/lib/look";
 import { RAMP, clamp, hsl, loadSkin, rng, type RGB, type Skin } from "@/lib/ascii";
+/** Clamp a channel to 0–255 and round it down to a multiple of 8, so similar colors share a draw batch. */
+const q8 = (v: number) => Math.max(0, Math.min(255, v | 0)) & 0xf8;
 
 /**
  * A planet drawn in ASCII characters on a canvas, in real 3D: every character cell casts a ray at a lit
  * sphere. The sphere wears the token's brand: its color and its logo come from the CoinGecko logo image.
  * Drag to spin it; on the big one, scroll to zoom.
  */
+
+const GLYPHS = RAMP + "~=-.:";
+const RAMP_INDEX: Record<string, number> = Object.fromEntries([...GLYPHS].map((c, i) => [c, i]));
 
 interface Props {
   look: Look;
@@ -27,7 +32,7 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
     if (!cv) return;
     const ctx = cv.getContext("2d")!;
     const hero = size === "hero";
-    const font = hero ? 11 : 6;
+    const font = hero ? 7.5 : 4.6;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const r = rng(look.seed);
 
@@ -97,7 +102,8 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
 
     const draw = (t: number) => {
       ctx.clearRect(0, 0, W, H);
-      const R = Math.min(W * (hero ? (W < 600 ? 0.34 : 0.27) : 0.3), H * 0.4) * (0.72 + 0.28 * look.radius) * st.zoom;
+      const ringed = look.ring > 0;
+      const R = Math.min(W * (hero ? (W < 600 ? 0.34 : ringed ? 0.27 : 0.32) : ringed ? 0.3 : 0.4), H * (ringed ? 0.4 : 0.44)) * (0.72 + 0.28 * look.radius) * st.zoom;
       const cx = W * (hero && W > 700 ? 0.56 : 0.5);
       const cy = H / 2;
       const a = tilt + st.pitch;
@@ -107,6 +113,15 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
       const syw = Math.sin(st.yaw);
       const base = skin?.base ?? fallback;
 
+      // characters are queued by color and drawn in batches: far fewer canvas state changes
+      const buckets = new Map<string, number[]>();
+      const queue = (color: string, ch: string, x: number, y: number) => {
+        let b = buckets.get(color);
+        if (!b) buckets.set(color, (b = []));
+        b.push(RAMP_INDEX[ch] ?? -1, x, y);
+        if (RAMP_INDEX[ch] === undefined) extra.push([color, ch, x, y]);
+      };
+      const extra: [string, string, number, number][] = [];
       // stars
       for (const s of stars) {
         const tw = 0.25 + 0.2 * Math.sin(t * 1.3 + s.p);
@@ -189,7 +204,7 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
           }
 
           // ring = distance from the all-time high
-          if (Math.abs(sa) > 0.02) {
+          if (ringed && Math.abs(sa) > 0.02) {
             const zr = (-y * ca) / sa;
             const rr = Math.sqrt(d2 + zr * zr);
             if (rr > r0 && rr < r1 && zr > zp) {
@@ -203,10 +218,18 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
           }
           if (ch) {
             depth[idx] = zp;
-            ctx.fillStyle = `rgba(${rgb![0] | 0},${rgb![1] | 0},${rgb![2] | 0},${alpha})`;
-            ctx.fillText(ch, c * cw, row * chh);
+            queue(`rgba(${q8(rgb![0])},${q8(rgb![1])},${q8(rgb![2])},${Math.round(alpha * 20) / 20})`, ch, c * cw, row * chh);
           }
         }
+      }
+
+      for (const [color, b] of buckets) {
+        ctx.fillStyle = color;
+        for (let i = 0; i < b.length; i += 3) if (b[i] >= 0) ctx.fillText(GLYPHS[b[i]], b[i + 1], b[i + 2]);
+      }
+      for (const [color, ch, x, y] of extra) {
+        ctx.fillStyle = color;
+        ctx.fillText(ch, x, y);
       }
 
       // moons = Solana pools
@@ -247,6 +270,7 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
     let visible = true;
     let last = performance.now();
     let t = 0;
+    let acc = 0;
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -256,7 +280,12 @@ export function AsciiPlanet({ look, image, size = "mini", className = "", label 
         st.pitch *= 0.985;
       }
       if (!reduce) t += dt;
-      draw(t);
+      acc += dt;
+      // the small gallery planets redraw at ~30 fps, the big one every frame
+      if (hero || acc >= 1 / 32 || st.drag) {
+        acc = 0;
+        draw(t);
+      }
       raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {

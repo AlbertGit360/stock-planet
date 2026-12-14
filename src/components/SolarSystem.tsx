@@ -2,6 +2,8 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { RAMP, clamp, hsl, loadSkin, type RGB, type Skin } from "@/lib/ascii";
+/** Clamp a channel to 0–255 and round it down to a multiple of 8, so similar colors share a draw batch. */
+const q8 = (v: number) => Math.max(0, Math.min(255, v | 0)) & 0xf8;
 
 export interface Body {
   id: string;
@@ -31,7 +33,7 @@ export const SolarSystem = forwardRef<SolarHandle, { bodies: Body[]; className?:
     if (!cv) return;
     const ctx = cv.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const FONT = 11;
+    const FONT = 7;
     const skins: (Skin | null)[] = bodies.map(() => null);
     let alive = true;
     bodies.forEach((b, i) => b.image && loadSkin(b.image).then((s) => alive && (skins[i] = s)));
@@ -67,7 +69,7 @@ export const SolarSystem = forwardRef<SolarHandle, { bodies: Body[]; className?:
     const n = bodies.length;
     const orbits = bodies.map((b, i) => ({
       dist: 0.2 + (0.78 * (i + 1)) / (n + 0.5),
-      rad: 0.04 + 0.13 * Math.sqrt(b.share),
+      rad: 0.05 + 0.17 * Math.sqrt(b.share),
       phase: i * 2.4,
     }));
     const sunGlow: RGB = [255, 196, 92];
@@ -95,7 +97,7 @@ export const SolarSystem = forwardRef<SolarHandle, { bodies: Body[]; className?:
           const light = L.length ? 0.38 + 0.62 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) : 1;
           const k = Math.max(1, Math.round(clamp(dens * light) * (RAMP.length - 1)));
           const lum = 0.25 + 0.95 * light;
-          put(c, row, z + nz * 0.001, RAMP[k], `rgb(${(rgb[0] * lum) | 0},${(rgb[1] * lum) | 0},${(rgb[2] * lum) | 0})`);
+          put(c, row, z + nz * 0.001, RAMP[k], `rgb(${q8(rgb[0] * lum)},${q8(rgb[1] * lum)},${q8(rgb[2] * lum)})`);
         }
     };
 
@@ -158,7 +160,7 @@ export const SolarSystem = forwardRef<SolarHandle, { bodies: Body[]; className?:
           const band = 0.5 + 0.5 * Math.sin(lat * 6 + Math.sin(lon * 2 + i));
           let col: RGB = [base[0] * (0.75 + 0.35 * band), base[1] * (0.75 + 0.35 * band), base[2] * (0.75 + 0.35 * band)];
           let dens = 0.78 + 0.22 * band;
-          if (skin && pr > cw * 3) {
+          if (skin && pr > cw * 2.5) {
             let dl = ((lon % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
             if (dl > Math.PI / 2) dl -= Math.PI;
             if (dl < -Math.PI / 2) dl += Math.PI;
@@ -187,10 +189,16 @@ export const SolarSystem = forwardRef<SolarHandle, { bodies: Body[]; className?:
 
       ctx.textBaseline = "top";
       ctx.font = `600 ${FONT}px ui-monospace, "Geist Mono", Consolas, monospace`;
+      const groups = new Map<string, number[]>();
       for (let k = 0; k < chars.length; k++) {
         if (!chars[k]) continue;
-        ctx.fillStyle = colors[k];
-        ctx.fillText(chars[k], (k % cols) * cw, Math.floor(k / cols) * ch);
+        let g = groups.get(colors[k]);
+        if (!g) groups.set(colors[k], (g = []));
+        g.push(k);
+      }
+      for (const [color, g] of groups) {
+        ctx.fillStyle = color;
+        for (const k of g) ctx.fillText(chars[k], (k % cols) * cw, Math.floor(k / cols) * ch);
       }
       ctx.font = `600 11px ui-monospace, "Geist Mono", Consolas, monospace`;
       for (const l of labels) {

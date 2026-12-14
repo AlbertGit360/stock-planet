@@ -18,7 +18,7 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 
    - **Spin** = 24h volume ÷ market cap
    - **Glow** = 24h price change (red → yellow → green halo)
    - **Clouds** = daily volatility over 30 days
-   - **Ring** = distance from the all-time high (bright when close to the top)
+   - **Ring** = only planets within 15% of their all-time high wear one, brighter the closer they are
    - **Moons** = the token's Solana liquidity pools (size = liquidity, speed = volume)
 4. **For beginners**: what a tokenized stock is (and is not), every metric with a one-line plain-English explanation, a 90-day price chart, the Solana pools, and CoinGecko news about the token.
 5. **Swap**: the Jupiter Plugin, embedded, set to buy the token with USDC on Solana mainnet. The user connects their own wallet and signs; a clear warning says it is real money.

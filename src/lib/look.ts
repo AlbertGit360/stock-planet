@@ -15,7 +15,7 @@ export interface Look {
   spin: number; // radians per second
   hue: number; // 0 red … 50 yellow … 130 green
   clouds: number; // 0–0.8 opacity
-  ring: number; // 0–1 brightness
+  ring: number; // 0 = no ring, else 0.3–1 brightness
   moons: { size: number; distance: number; speed: number }[];
   seed: number;
 }
@@ -33,7 +33,8 @@ export function look(s: LookInput): Look {
     spin: 0.05 + 1.4 * logPos(turnover, 0.005, 2),
     hue: 50 + clamp(ch / 5, -1, 1) * (ch >= 0 ? 80 : 50),
     clouds: s.volatilityPct === null ? 0.2 : 0.8 * logPos(s.volatilityPct, 0.5, 6),
-    ring: s.athChangePct === null ? 0.3 : clamp(1 + s.athChangePct / 60),
+    // only planets close to their record wear a ring, brighter the closer they are
+    ring: s.athChangePct === null || s.athChangePct < -15 ? 0 : 0.3 + 0.7 * clamp(1 + s.athChangePct / 15),
     moons: s.moons.map((m, i) => ({
       size: 0.04 + 0.1 * logPos(m.liquidity, 1e3, 5e6),
       distance: 1.9 + i * 0.35,
@@ -58,6 +59,6 @@ export const LEGEND: { key: keyof Omit<Look, "seed" | "moons"> | "moons"; title:
   { key: "hue", title: "Colors and logo = the brand", text: "Taken from the token's logo on CoinGecko: NVIDIA is green, Tesla red, Circle blue." },
   { key: "hue", title: "Glow = today's move", text: "The halo around the planet is green when the price is up over 24 hours, yellow when flat, red when down." },
   { key: "clouds", title: "Clouds = volatility", text: "How much the price usually jumps day to day (last 30 days). Stormy planet, bumpier ride." },
-  { key: "ring", title: "Ring = distance from the top", text: "A bright ring means the price is near its all-time high; a faint ring means it is far below." },
+  { key: "ring", title: "Ring = near the top", text: "Only planets within 15% of their all-time high wear a ring, and it gets brighter the closer the price is to the record." },
   { key: "moons", title: "Moons = Solana pools", text: "Each moon is a Solana liquidity pool where you can swap this token. Bigger moon, deeper pool." },
 ];
