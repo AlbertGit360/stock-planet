@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { listStocks } from "@/lib/stocks";
 import { look } from "@/lib/look";
 import { pct, price, tone, usd } from "@/lib/format";
-import { MiniPlanet } from "@/components/MiniPlanet";
+import { AsciiPlanet } from "@/components/AsciiPlanet";
 import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 
 export default function Home() {
@@ -28,13 +28,14 @@ async function Galaxy() {
   if (!stocks.length) return <p className="text-rose-400">CoinGecko did not answer. Try again in a moment.</p>;
   return (
     <>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between text-xs">
+        <span className="opacity-60">Drag a planet to spin it. Its colors and logo come from the token, its halo from today&apos;s move.</span>
         <CoinGeckoAttribution />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stocks.map((s) => (
           <Link key={s.id} href={`/s/${s.id}`} className="card block text-center transition hover:border-indigo-400/60">
-            <MiniPlanet look={look({ ...s, volatilityPct: null, moons: [] })} />
+            <AsciiPlanet look={look({ ...s, volatilityPct: null, moons: [] })} image={s.image} className="h-44" label={`${s.symbol} planet`} />
             <div className="font-semibold">{s.symbol}</div>
             <div className="truncate text-xs opacity-60">{s.name.replace(/ xStock$/i, "")}</div>
             <div className="mt-1 font-mono text-sm">

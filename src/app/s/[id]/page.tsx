@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getStock, news, priceHistory, solanaPools } from "@/lib/stocks";
 import { LEGEND, look, volatility } from "@/lib/look";
 import { pct, price, tone, usd } from "@/lib/format";
-import { Planet } from "@/components/Planet";
+import { AsciiPlanet } from "@/components/AsciiPlanet";
 import { PriceChart } from "@/components/PriceChart";
 import { JupiterSwap } from "@/components/JupiterSwap";
 import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
@@ -59,12 +59,12 @@ async function Stock({ params }: { params: PageProps<"/s/[id]">["params"] }) {
             </div>
           </div>
           <div className="absolute bottom-3 right-4 z-10 text-xs opacity-60">drag to rotate · scroll to zoom</div>
-          <Planet look={lk} className="h-[460px]" />
+          <AsciiPlanet look={lk} image={s.image} size="hero" className="h-[460px]" label={`${s.symbol} planet`} />
         </div>
         <div className="card space-y-3">
           <div className="text-sm font-semibold">Why does it look like this?</div>
           {LEGEND.map((l) => (
-            <div key={l.key}>
+            <div key={l.title}>
               <div className="text-sm">{l.title}</div>
               <div className="text-xs opacity-60">{l.text}</div>
             </div>
